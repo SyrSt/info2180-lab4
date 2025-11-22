@@ -1,15 +1,23 @@
 window.onload = function() {
+
     const searchBtn = document.getElementById("searchBtn");
     const searchField = document.getElementById("searchField");
     const resultDiv = document.getElementById("result");
 
-    searchBtn.addEventListener("click", () => {
-        let query = searchField.value.trim();
-        query = encodeURIComponent(query);
+    // Basic sanitization: remove <script>, tags, and trim
+    function sanitize(str) {
+        return str.replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;")
+                  .trim();
+    }
 
+    searchBtn.addEventListener("click", () => {
+
+        let query = sanitize(searchField.value);
         let url = "superheroes.php";
+
         if (query !== "") {
-            url += `?query=${query}`;
+            url += `?query=${encodeURIComponent(query)}`;
         }
 
         fetch(url)
@@ -17,9 +25,10 @@ window.onload = function() {
             .then(data => {
                 resultDiv.innerHTML = data;
             })
-            .catch(error => {
-                resultDiv.innerHTML = "<p class='error'>An error occurred while fetching data.</p>";
-                console.error(error);
+            .catch(err => {
+                resultDiv.innerHTML = "<p class='error'>An error occurred while fetching results.</p>";
+                console.error(err);
             });
     });
+
 };
